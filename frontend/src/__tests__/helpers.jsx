@@ -14,7 +14,7 @@ export function call(method, path, { body, token, headers = {}, allowError = fal
   return res
 }
 
-export function loginToken(identifier = 'ayush@paylite.dev', password = 'Demo@1234') {
+export function loginToken(identifier = 'demo@paylite.dev', password = 'Demo@1234') {
   return call('POST', '/api/auth/login', { body: { identifier, password } }).data.token
 }
 

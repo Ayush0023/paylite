@@ -52,7 +52,7 @@ const opts=[
 const tx=[['NK','Neha Kapoor','Dinner split','+ ₹450.00','in'],['EB','Electricity bill','Bills','− ₹1,240.00','out'],['AM','Added money','UPI (simulated)','+ ₹5,000.00','in']];
 const acts=['Send','Add money','Request','Withdraw'];
 const app=(c,mode)=>`<div><p class="tag">${mode}</p><div class="app ${c}"><div class="top"><span class="logo">Pay<b>Lite</b></span><span class="av">AS</span></div>
-<div class="card"><small>Wallet balance</small><div class="bal">₹24,860.50</div><div class="row"><span>ayush@paylite</span><span>This month +₹8,200</span></div></div>
+<div class="card"><small>Wallet balance</small><div class="bal">₹24,860.50</div><div class="row"><span>demo@paylite</span><span>This month +₹8,200</span></div></div>
 <div class="acts">${acts.map(a=>`<div class="act"><i></i>${a}</div>`).join('')}</div>
 ${tx.map(t=>`<div class="tx"><span class="d">${t[0]}</span><span class="n">${t[1]}<span>${t[2]}</span></span><span class="${t[4]}">${t[3]}</span></div>`).join('')}</div></div>`;
 document.getElementById('m').innerHTML=opts.map(o=>`<section><h2>${o.id}. ${o.name}${o.pick?'<span class="pick">My pick</span>':''}</h2><p>${o.desc}</p><div class="pair">${app(o.id+'1','Light')}${app(o.id+'2','Dark')}</div></section>`).join('');

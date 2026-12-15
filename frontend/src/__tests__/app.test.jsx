@@ -10,13 +10,13 @@ const walletBalance = (token) => call('GET', '/api/wallet', { token }).data.bala
 describe('login and access', () => {
   it('logs in with the demo account and shows the balance', async () => {
     const { user } = renderApp('/login')
-    expect(screen.getByText('ayush@paylite.dev / Demo@1234 · PIN 1234')).toBeInTheDocument()
+    expect(screen.getByText('demo@paylite.dev / Demo@1234 · PIN 1234')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Use demo account' }))
     const bal = await screen.findByTestId('balance', {}, T)
     const expected = walletBalance(loginToken())
     expect(bal).toHaveTextContent(money(expected))
     expect(tokenStore.get()).toMatch(/^demo\./)
-    expect(screen.getByRole('heading', { name: 'Ayush' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Demo' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Recent activity' })).toBeInTheDocument()
   })
 
@@ -146,8 +146,8 @@ describe('sending money', () => {
 
   it('a frozen wallet cannot send', async () => {
     const admin = loginToken('admin@paylite.dev', 'Admin@1234')
-    const ayushId = _demoState().users.find((u) => u.email === 'ayush@paylite.dev').id
-    call('POST', `/api/admin/users/${ayushId}/freeze`, { token: admin })
+    const demoId = _demoState().users.find((u) => u.email === 'demo@paylite.dev').id
+    call('POST', `/api/admin/users/${demoId}/freeze`, { token: admin })
     signIn()
     renderApp('/send')
     expect(await screen.findByText(/Your wallet is frozen, so you can't send money/, {}, T)).toBeInTheDocument()
@@ -282,19 +282,19 @@ describe('admin and preferences', () => {
   it('admin freezes a wallet after confirming, which blocks that user from sending', async () => {
     signIn('admin@paylite.dev', 'Admin@1234')
     const { user } = renderApp('/admin')
-    await user.click(await screen.findByRole('button', { name: 'Freeze Ayush Singh' }, T))
-    const dialog = await screen.findByRole('dialog', { name: "Freeze Ayush Singh's wallet?" })
+    await user.click(await screen.findByRole('button', { name: 'Freeze Demo User' }, T))
+    const dialog = await screen.findByRole('dialog', { name: "Freeze Demo User's wallet?" })
     await user.click(within(dialog).getByRole('button', { name: 'Freeze wallet' }))
-    expect(await screen.findByRole('button', { name: 'Unfreeze Ayush Singh' }, T)).toBeInTheDocument()
-    const ayush = loginToken()
-    const res = call('POST', '/api/transfers', { token: ayush, body: { recipient: 'neha@paylite', amount: 10, pin: '1234' }, allowError: true })
+    expect(await screen.findByRole('button', { name: 'Unfreeze Demo User' }, T)).toBeInTheDocument()
+    const demoUser = loginToken()
+    const res = call('POST', '/api/transfers', { token: demoUser, body: { recipient: 'neha@paylite', amount: 10, pin: '1234' }, allowError: true })
     expect(res.data.code).toBe('WALLET_FROZEN')
     await waitFor(() => expect(screen.getByTestId('admin-frozen-wallets')).toHaveTextContent('1'), T)
   })
 
   it('admin reverses a transfer with a reason', async () => {
-    const ayush = loginToken()
-    const t = call('POST', '/api/transfers', { token: ayush, body: { recipient: 'neha@paylite', amount: 321, pin: '1234', note: 'Oops wrong person' } }).data
+    const demoUser = loginToken()
+    const t = call('POST', '/api/transfers', { token: demoUser, body: { recipient: 'neha@paylite', amount: 321, pin: '1234', note: 'Oops wrong person' } }).data
     signIn('admin@paylite.dev', 'Admin@1234')
     const { user } = renderApp('/admin')
     await user.click(await screen.findByRole('tab', { name: 'Transactions' }))
@@ -305,7 +305,7 @@ describe('admin and preferences', () => {
     await user.type(within(dialog).getByLabelText('Reason'), 'Sent to the wrong person')
     await user.click(within(dialog).getByRole('button', { name: 'Reverse transfer' }))
     expect(await screen.findByText(`${t.reference} reversed`, {}, T)).toBeInTheDocument()
-    expect(call('GET', `/api/transactions/${t.reference}`, { token: ayush }).data.status).toBe('REVERSED')
+    expect(call('GET', `/api/transactions/${t.reference}`, { token: demoUser }).data.status).toBe('REVERSED')
   })
 
   it('theme toggle switches mode and remembers it', async () => {

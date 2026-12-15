@@ -6,7 +6,7 @@ import { friendlyError } from '../lib/errors.js'
 import { Banner, Button, Field } from '../components/ui.jsx'
 import { Logo, ThemeToggle } from '../components/Layout.jsx'
 
-export const DEMO_USER = { identifier: 'ayush@paylite.dev', password: 'Demo@1234' }
+export const DEMO_USER = { identifier: 'demo@paylite.dev', password: 'Demo@1234' }
 export const DEMO_ADMIN = { identifier: 'admin@paylite.dev', password: 'Admin@1234' }
 
 function AuthShell({ title, subtitle, children }) {
@@ -21,7 +21,7 @@ function AuthShell({ title, subtitle, children }) {
           <div className="balance-card pitch-card">
             <span className="bc-label">Wallet balance</span>
             <span className="bc-amount">₹24,860.50</span>
-            <div className="bc-row"><span>ayush@paylite</span><span>This month +₹8,200</span></div>
+            <div className="bc-row"><span>demo@paylite</span><span>This month +₹8,200</span></div>
           </div>
           <ul className="pitch-list">
             <li><Zap size={18} /> Send money to anyone on PayLite in seconds</li>
@@ -88,7 +88,7 @@ export function LoginPage() {
       <div className="demo-hint">
         <div>
           <strong>Demo account</strong>
-          <p className="small">ayush@paylite.dev / Demo@1234 · PIN 1234</p>
+          <p className="small">demo@paylite.dev / Demo@1234 · PIN 1234</p>
         </div>
         <button type="button" className="btn btn-accent btn-sm" onClick={() => fillDemo(DEMO_USER)} disabled={busy}>Use demo account</button>
       </div>

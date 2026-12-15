@@ -20,7 +20,7 @@ Every error is `{ "status": 400, "error": "Bad Request", "code": "INSUFFICIENT_F
 
 ## Types
 ```
-UserLite     { id, fullName, handle, maskedPhone }            handle like "ayush@paylite", maskedPhone like "******3210"
+UserLite     { id, fullName, handle, maskedPhone }            handle like "demo@paylite", maskedPhone like "******3210"
 Wallet       { id, balance, currency: "INR", status: "ACTIVE"|"FROZEN", dailyLimit, spentToday, balanceCap }
 User         { id, fullName, email, phone, handle, role: "USER"|"ADMIN", createdAt, wallet: Wallet }
 AuthResponse { token, expiresAt, user: User }
@@ -83,6 +83,6 @@ Contact      { id, nickname, user: UserLite }
 | POST | /api/admin/transactions/{reference}/reverse | `{ reason }` | that admin row; only a SUCCESS TRANSFER; money goes back to the sender, original becomes REVERSED and a REVERSAL transaction is added |
 
 ## Demo data (profile `demo`)
-- ayush@paylite.dev / Demo@1234, PIN 1234 (main demo user, ~3 months of history)
+- demo@paylite.dev / Demo@1234, PIN 1234 (main demo user, ~3 months of history)
 - neha@paylite.dev, rahul@paylite.dev, priya@paylite.dev / Demo@1234, PIN 1234
 - admin@paylite.dev / Admin@1234 (admin)

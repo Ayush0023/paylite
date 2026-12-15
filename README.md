@@ -1,7 +1,7 @@
 # PayLite
 
 **Live demo:** https://paylite-vube.onrender.com  
-Demo login: `ayush@paylite.dev` / `Demo@1234` (PIN `1234`)
+Demo login: `demo@paylite.dev` / `Demo@1234` (PIN `1234`)
 
 A digital wallet and payments app, like a small Paytm or PhonePe wallet. People sign up, add money, send money to each other with a PIN, request money, and download monthly statements. An admin can freeze wallets and reverse a wrong payment.
 
@@ -51,7 +51,7 @@ Open http://localhost:5173.
 
 | Login | Password | PIN |
 |---|---|---|
-| ayush@paylite.dev | Demo@1234 | 1234 |
+| demo@paylite.dev | Demo@1234 | 1234 |
 | neha@paylite.dev, rahul@paylite.dev, priya@paylite.dev | Demo@1234 | 1234 |
 | admin@paylite.dev (admin) | Admin@1234 | |
 

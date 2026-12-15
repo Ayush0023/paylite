@@ -25,12 +25,12 @@ class DemoDataTest extends IntegrationTest {
 
     @Test
     void demoUserCanLogInAndHasHistory() throws Exception {
-        Res login = post(null, "/api/auth/login", Map.of("identifier", "ayush@paylite.dev", "password", "Demo@1234"));
+        Res login = post(null, "/api/auth/login", Map.of("identifier", "demo@paylite.dev", "password", "Demo@1234"));
         assertThat(login.status()).isEqualTo(200);
-        Session ayush = new Session(login.body().at("/user/id").asLong(), login.text("token"), null, null, null);
-        assertThat(get(ayush, "/api/transactions").body().get("totalElements").asInt()).isGreaterThan(50);
-        assertThat(get(ayush, "/api/contacts").body().size()).isEqualTo(4);
-        assertThat(get(ayush, "/api/requests?box=incoming").body().size()).isGreaterThanOrEqualTo(2);
+        Session demoUser = new Session(login.body().at("/user/id").asLong(), login.text("token"), null, null, null);
+        assertThat(get(demoUser, "/api/transactions").body().get("totalElements").asInt()).isGreaterThan(50);
+        assertThat(get(demoUser, "/api/contacts").body().size()).isEqualTo(4);
+        assertThat(get(demoUser, "/api/requests?box=incoming").body().size()).isGreaterThanOrEqualTo(2);
         assertThat(post(null, "/api/auth/login", Map.of("identifier", "admin@paylite.dev", "password", "Admin@1234")).body()
                 .at("/user/role").asText()).isEqualTo("ADMIN");
     }

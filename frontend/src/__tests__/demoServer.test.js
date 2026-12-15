@@ -7,7 +7,7 @@ const send = (token, body, headers) => call('POST', '/api/transfers', { token, b
 const balance = (token) => call('GET', '/api/wallet', { token }).data.balance
 
 describe('demo API: seed data', () => {
-  it('gives Ayush about three months of believable history', () => {
+  it('gives Demo User about three months of believable history', () => {
     const token = loginToken()
     const page = call('GET', '/api/transactions?size=100', { token }).data
     expect(page.totalElements).toBeGreaterThanOrEqual(60)
@@ -46,15 +46,15 @@ describe('demo API: seed data', () => {
 
 describe('demo API: money rules', () => {
   it('moves money between two wallets', () => {
-    const ayush = loginToken()
+    const demoUser = loginToken()
     const neha = loginToken('neha@paylite.dev')
-    const a0 = balance(ayush)
+    const a0 = balance(demoUser)
     const n0 = balance(neha)
-    const res = send(ayush, { recipient: 'neha@paylite', amount: 250.5, note: 'Chai', category: 'FOOD' })
+    const res = send(demoUser, { recipient: 'neha@paylite', amount: 250.5, note: 'Chai', category: 'FOOD' })
     expect(res.status).toBe(201)
     expect(res.data).toMatchObject({ type: 'TRANSFER', direction: 'OUT', amount: 250.5, status: 'SUCCESS', category: 'FOOD', method: 'WALLET' })
     expect(res.data.counterparty.fullName).toBe('Neha Kapoor')
-    expect(balance(ayush)).toBeCloseTo(a0 - 250.5, 2)
+    expect(balance(demoUser)).toBeCloseTo(a0 - 250.5, 2)
     expect(balance(neha)).toBeCloseTo(n0 + 250.5, 2)
     const nehaView = call('GET', `/api/transactions/${res.data.reference}`, { token: neha }).data
     expect(nehaView.direction).toBe('IN')
@@ -97,7 +97,7 @@ describe('demo API: money rules', () => {
     expect(tooBig.data.code).toBe('VALIDATION_FAILED')
     expect(tooBig.data.fieldErrors.amount).toMatch(/at most 50000/)
     expect(send(token, { recipient: 'neha@paylite', amount: 0.5 }).data.fieldErrors.amount).toBe('must be at least 1')
-    expect(send(token, { recipient: 'ayush@paylite', amount: 10 }).data.code).toBe('SELF_TRANSFER')
+    expect(send(token, { recipient: 'demo@paylite', amount: 10 }).data.code).toBe('SELF_TRANSFER')
     expect(send(token, { recipient: 'nobody@paylite', amount: 10 }).status).toBe(404)
     // Fill the wallet, then hit the ₹1,00,000 daily outgoing limit.
     for (let i = 0; i < 3; i++) call('POST', '/api/wallet/topup', { token, body: { amount: 50000, method: 'NETBANKING' } })
@@ -125,25 +125,25 @@ describe('demo API: money rules', () => {
 
   it('a frozen wallet cannot send or receive, and admin can reverse a transfer', () => {
     const admin = loginToken('admin@paylite.dev', 'Admin@1234')
-    const ayush = loginToken()
+    const demoUser = loginToken()
     const rahulId = _demoState().users.find((u) => u.email === 'rahul@paylite.dev').id
-    const ayushId = _demoState().users.find((u) => u.email === 'ayush@paylite.dev').id
+    const demoId = _demoState().users.find((u) => u.email === 'demo@paylite.dev').id
     call('POST', `/api/admin/users/${rahulId}/freeze`, { token: admin })
-    expect(send(ayush, { recipient: 'rahul@paylite', amount: 10 }).data.code).toBe('WALLET_FROZEN')
+    expect(send(demoUser, { recipient: 'rahul@paylite', amount: 10 }).data.code).toBe('WALLET_FROZEN')
     call('POST', `/api/admin/users/${rahulId}/unfreeze`, { token: admin })
 
-    const row = call('POST', `/api/admin/users/${ayushId}/freeze`, { token: admin }).data
+    const row = call('POST', `/api/admin/users/${demoId}/freeze`, { token: admin }).data
     expect(row.walletStatus).toBe('FROZEN')
-    expect(send(ayush, { recipient: 'neha@paylite', amount: 10 }).data.code).toBe('WALLET_FROZEN')
-    expect(call('POST', '/api/wallet/topup', { token: ayush, body: { amount: 10, method: 'UPI' }, allowError: true }).data.code).toBe('WALLET_FROZEN')
-    call('POST', `/api/admin/users/${ayushId}/unfreeze`, { token: admin })
+    expect(send(demoUser, { recipient: 'neha@paylite', amount: 10 }).data.code).toBe('WALLET_FROZEN')
+    expect(call('POST', '/api/wallet/topup', { token: demoUser, body: { amount: 10, method: 'UPI' }, allowError: true }).data.code).toBe('WALLET_FROZEN')
+    call('POST', `/api/admin/users/${demoId}/unfreeze`, { token: admin })
 
-    const before = balance(ayush)
-    const t = send(ayush, { recipient: 'priya@paylite', amount: 700 }).data
+    const before = balance(demoUser)
+    const t = send(demoUser, { recipient: 'priya@paylite', amount: 700 }).data
     const reversed = call('POST', `/api/admin/transactions/${t.reference}/reverse`, { token: admin, body: { reason: 'Sent by mistake' } }).data
     expect(reversed.status).toBe('REVERSED')
-    expect(balance(ayush)).toBeCloseTo(before, 2)
-    const mine = call('GET', '/api/transactions?type=REVERSAL', { token: ayush }).data.content
+    expect(balance(demoUser)).toBeCloseTo(before, 2)
+    const mine = call('GET', '/api/transactions?type=REVERSAL', { token: demoUser }).data.content
     expect(mine[0]).toMatchObject({ direction: 'IN', amount: 700 })
     const again = call('POST', `/api/admin/transactions/${t.reference}/reverse`, { token: admin, body: { reason: 'again' }, allowError: true })
     expect(again.data.code).toBe('INVALID_STATE')
@@ -157,7 +157,7 @@ describe('demo API: money rules', () => {
     expect(call('GET', '/api/me', { allowError: true }).status).toBe(401)
     const found = call('GET', '/api/users/lookup?q=paylite', { token }).data
     expect(found.length).toBeLessThanOrEqual(8)
-    expect(found.some((u) => u.handle === 'ayush@paylite')).toBe(false)
+    expect(found.some((u) => u.handle === 'demo@paylite')).toBe(false)
     expect(found[0].maskedPhone).toMatch(/^\*{6}\d{4}$/)
   })
 
@@ -173,18 +173,18 @@ describe('demo API: money rules', () => {
   })
 
   it('handles money requests: pay, decline and cancel with the right owners', () => {
-    const ayush = loginToken()
+    const demoUser = loginToken()
     const neha = loginToken('neha@paylite.dev')
-    const r = call('POST', '/api/requests', { token: neha, body: { payer: 'ayush@paylite.dev', amount: 120, note: 'Auto fare' } }).data
+    const r = call('POST', '/api/requests', { token: neha, body: { payer: 'demo@paylite.dev', amount: 120, note: 'Auto fare' } }).data
     expect(r.status).toBe('PENDING')
     expect(call('POST', `/api/requests/${r.id}/pay`, { token: neha, body: { pin: '1234' }, allowError: true }).status).toBe(403)
-    const before = balance(ayush)
-    const paid = call('POST', `/api/requests/${r.id}/pay`, { token: ayush, body: { pin: '1234' } }).data
+    const before = balance(demoUser)
+    const paid = call('POST', `/api/requests/${r.id}/pay`, { token: demoUser, body: { pin: '1234' } }).data
     expect(paid.status).toBe('PAID')
     expect(paid.transactionReference).toMatch(/^PL/)
-    expect(balance(ayush)).toBeCloseTo(before - 120, 2)
-    expect(call('POST', `/api/requests/${r.id}/decline`, { token: ayush, allowError: true }).data.code).toBe('INVALID_STATE')
-    const r2 = call('POST', '/api/requests', { token: ayush, body: { payer: 'neha@paylite', amount: 50 } }).data
-    expect(call('POST', `/api/requests/${r2.id}/cancel`, { token: ayush }).data.status).toBe('CANCELLED')
+    expect(balance(demoUser)).toBeCloseTo(before - 120, 2)
+    expect(call('POST', `/api/requests/${r.id}/decline`, { token: demoUser, allowError: true }).data.code).toBe('INVALID_STATE')
+    const r2 = call('POST', '/api/requests', { token: demoUser, body: { payer: 'neha@paylite', amount: 50 } }).data
+    expect(call('POST', `/api/requests/${r2.id}/cancel`, { token: demoUser }).data.status).toBe('CANCELLED')
   })
 })

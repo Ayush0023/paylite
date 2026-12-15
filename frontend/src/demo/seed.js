@@ -18,11 +18,11 @@ function mulberry32(seed) {
 }
 
 const PEOPLE = [
-  { key: 'ayush', fullName: 'Ayush Singh', email: 'ayush@paylite.dev', phone: '9876543210', handle: 'ayush@paylite', topup: 0 },
+  { key: 'demo', fullName: 'Demo User', email: 'demo@paylite.dev', phone: '9876543210', handle: 'demo@paylite', topup: 0 },
   { key: 'neha', fullName: 'Neha Kapoor', email: 'neha@paylite.dev', phone: '9812345678', handle: 'neha@paylite', topup: 30000 },
   { key: 'rahul', fullName: 'Rahul Verma', email: 'rahul@paylite.dev', phone: '9898012345', handle: 'rahul@paylite', topup: 25000 },
   { key: 'priya', fullName: 'Priya Sharma', email: 'priya@paylite.dev', phone: '9765432109', handle: 'priya@paylite', topup: 28000 },
-  // Small businesses that Ayush pays, so bills, rent and food have someone on the other side.
+  // Small businesses that Demo User pays, so bills, rent and food have someone on the other side.
   { key: 'mehta', fullName: 'Raj Mehta', email: 'raj.mehta@paylite.dev', phone: '9810011223', handle: 'rajmehta@paylite', topup: 5000 },
   { key: 'spice', fullName: 'Spice Route Kitchen', email: 'orders@spiceroute.example', phone: '9871100220', handle: 'spiceroute@paylite', topup: 0 },
   { key: 'urja', fullName: 'Urja Power & Gas', email: 'pay@urjapower.example', phone: '9871100330', handle: 'urjapower@paylite', topup: 0 },
@@ -82,13 +82,13 @@ export function buildSeed(now = new Date()) {
   const add = (e) => events.push(e)
   const days = Math.round((today - start) / 86400000) // about 92
 
-  // Opening top-ups for everyone except Ayush (he starts with one too, on day 0).
+  // Opening top-ups for everyone except Demo User (who starts with one too, on day 0).
   for (const p of PEOPLE) if (p.topup) add({ type: 'TOPUP', to: p.key, amount: p.topup, method: 'NETBANKING', when: at(0, 9) })
-  add({ type: 'TOPUP', to: 'ayush', amount: 25000, method: 'UPI', when: at(0, 10, 12), note: 'Salary credit top-up' })
+  add({ type: 'TOPUP', to: 'demo', amount: 25000, method: 'UPI', when: at(0, 10, 12), note: 'Salary credit top-up' })
 
-  // Ayush's regular top-ups every 9 to 12 days.
+  // Demo User's regular top-ups every 9 to 12 days.
   for (let d = 10; d < days; d += 9 + Math.floor(rnd() * 4)) {
-    add({ type: 'TOPUP', to: 'ayush', amount: between(4000, 15000, 500), method: pick(['UPI', 'UPI', 'CARD', 'NETBANKING']), when: at(d, 8 + Math.floor(rnd() * 3)) })
+    add({ type: 'TOPUP', to: 'demo', amount: between(4000, 15000, 500), method: pick(['UPI', 'UPI', 'CARD', 'NETBANKING']), when: at(d, 8 + Math.floor(rnd() * 3)) })
   }
 
   // Monthly: rent, electricity, mobile recharge, broadband.
@@ -96,26 +96,26 @@ export function buildSeed(now = new Date()) {
     const monthStart = new Date(start.getFullYear(), start.getMonth() + m, 1)
     const base = Math.round((monthStart - start) / 86400000)
     const rentDay = base + 2
-    if (rentDay > 0 && rentDay < days) add({ type: 'TRANSFER', from: 'ayush', to: 'mehta', amount: 14000, category: 'RENT', note: `Rent for ${monthStart.toLocaleString('en-IN', { month: 'long' })}`, when: at(rentDay, 10) })
+    if (rentDay > 0 && rentDay < days) add({ type: 'TRANSFER', from: 'demo', to: 'mehta', amount: 14000, category: 'RENT', note: `Rent for ${monthStart.toLocaleString('en-IN', { month: 'long' })}`, when: at(rentDay, 10) })
     const bill = base + 7
-    if (bill > 0 && bill < days) add({ type: 'TRANSFER', from: 'ayush', to: 'urja', amount: between(1100, 2200, 10), category: 'BILLS', note: 'Electricity bill', when: at(bill, 19) })
+    if (bill > 0 && bill < days) add({ type: 'TRANSFER', from: 'demo', to: 'urja', amount: between(1100, 2200, 10), category: 'BILLS', note: 'Electricity bill', when: at(bill, 19) })
     const gas = base + 12
-    if (gas > 0 && gas < days) add({ type: 'TRANSFER', from: 'ayush', to: 'urja', amount: between(780, 1050, 5), category: 'BILLS', note: 'Piped gas bill', when: at(gas, 20) })
+    if (gas > 0 && gas < days) add({ type: 'TRANSFER', from: 'demo', to: 'urja', amount: between(780, 1050, 5), category: 'BILLS', note: 'Piped gas bill', when: at(gas, 20) })
     const recharge = base + 15
-    if (recharge > 0 && recharge < days) add({ type: 'TRANSFER', from: 'ayush', to: 'urja', amount: pick([299, 719, 999]), category: 'BILLS', note: pick(['Mobile recharge', 'Broadband bill']), when: at(recharge, 21) })
+    if (recharge > 0 && recharge < days) add({ type: 'TRANSFER', from: 'demo', to: 'urja', amount: pick([299, 719, 999]), category: 'BILLS', note: pick(['Mobile recharge', 'Broadband bill']), when: at(recharge, 21) })
   }
 
   // Food orders, about twice a week.
   for (let d = 1; d < days; d += 4 + Math.floor(rnd() * 3)) {
-    add({ type: 'TRANSFER', from: 'ayush', to: 'spice', amount: between(160, 640, 10), category: 'FOOD', note: pick(['Lunch thali', 'Dinner order', 'Paneer roll combo', 'Biryani for two', 'Weekend brunch', 'Chai and samosa']), when: at(d, pick([13, 14, 20, 21])) })
+    add({ type: 'TRANSFER', from: 'demo', to: 'spice', amount: between(160, 640, 10), category: 'FOOD', note: pick(['Lunch thali', 'Dinner order', 'Paneer roll combo', 'Biryani for two', 'Weekend brunch', 'Chai and samosa']), when: at(d, pick([13, 14, 20, 21])) })
   }
 
   // Shopping and travel.
   for (let d = 6; d < days; d += 11 + Math.floor(rnd() * 6)) {
-    add({ type: 'TRANSFER', from: 'ayush', to: 'mart', amount: between(450, 2800, 10), category: 'SHOPPING', note: pick(['Groceries', 'Monthly groceries', 'Household items', 'Kurta for Diwali']), when: at(d, 18) })
+    add({ type: 'TRANSFER', from: 'demo', to: 'mart', amount: between(450, 2800, 10), category: 'SHOPPING', note: pick(['Groceries', 'Monthly groceries', 'Household items', 'Kurta for Diwali']), when: at(d, 18) })
   }
   for (let d = 4; d < days; d += 14 + Math.floor(rnd() * 6)) {
-    add({ type: 'TRANSFER', from: 'ayush', to: 'safar', amount: between(220, 900, 10), category: 'TRAVEL', note: pick(['Cab to office', 'Airport drop', 'Cab home']), when: at(d, 9) })
+    add({ type: 'TRANSFER', from: 'demo', to: 'safar', amount: between(220, 900, 10), category: 'TRAVEL', note: pick(['Cab to office', 'Airport drop', 'Cab home']), when: at(d, 9) })
   }
 
   // Friends: splits both ways.
@@ -131,7 +131,7 @@ export function buildSeed(now = new Date()) {
     const cat = pick(['FOOD', 'FOOD', 'ENTERTAINMENT', 'TRAVEL', 'OTHER'])
     const incoming = rnd() < 0.45
     add({
-      type: 'TRANSFER', from: incoming ? f : 'ayush', to: incoming ? 'ayush' : f,
+      type: 'TRANSFER', from: incoming ? f : 'demo', to: incoming ? 'demo' : f,
       amount: between(200, 2400, 10), category: cat, note: pick(friendNotes[cat]), when: at(d, pick([12, 17, 22])),
     })
   }
@@ -143,25 +143,25 @@ export function buildSeed(now = new Date()) {
   }
 
   // Two withdrawals to bank.
-  add({ type: 'WITHDRAWAL', from: 'ayush', amount: 5000, when: at(Math.round(days * 0.35), 11) })
-  add({ type: 'WITHDRAWAL', from: 'ayush', amount: 3000, when: at(Math.round(days * 0.75), 11) })
+  add({ type: 'WITHDRAWAL', from: 'demo', amount: 5000, when: at(Math.round(days * 0.35), 11) })
+  add({ type: 'WITHDRAWAL', from: 'demo', amount: 3000, when: at(Math.round(days * 0.75), 11) })
 
   // A double charge at the restaurant, reversed by the admin the next day.
   const dupDay = Math.round(days * 0.55)
-  add({ type: 'TRANSFER', from: 'ayush', to: 'spice', amount: 540, category: 'FOOD', note: 'Party order #4471', when: at(dupDay, 20, 5) })
-  add({ type: 'TRANSFER', from: 'ayush', to: 'spice', amount: 540, category: 'FOOD', note: 'Party order #4471 (charged twice)', when: at(dupDay, 20, 7), tag: 'dup' })
+  add({ type: 'TRANSFER', from: 'demo', to: 'spice', amount: 540, category: 'FOOD', note: 'Party order #4471', when: at(dupDay, 20, 5) })
+  add({ type: 'TRANSFER', from: 'demo', to: 'spice', amount: 540, category: 'FOOD', note: 'Party order #4471 (charged twice)', when: at(dupDay, 20, 7), tag: 'dup' })
   add({ type: 'REVERSE', tag: 'dup', reason: 'Duplicate payment for the same order', when: at(dupDay + 1, 11, 40) })
 
   // Money requests that were paid.
-  add({ type: 'REQUEST_PAID', requester: 'neha', payer: 'ayush', amount: 650, note: 'Concert tickets', when: at(Math.round(days * 0.3), 15) })
-  add({ type: 'REQUEST_PAID', requester: 'ayush', payer: 'rahul', amount: 1200, note: 'Your share of the Goa hotel', when: at(Math.round(days * 0.6), 18) })
+  add({ type: 'REQUEST_PAID', requester: 'neha', payer: 'demo', amount: 650, note: 'Concert tickets', when: at(Math.round(days * 0.3), 15) })
+  add({ type: 'REQUEST_PAID', requester: 'demo', payer: 'rahul', amount: 1200, note: 'Your share of the Goa hotel', when: at(Math.round(days * 0.6), 18) })
 
   // A few things today so the dashboard feels alive.
   const todayOffset = days
   const nowHour = now.getHours()
   if (nowHour >= 1) {
     const h = Math.max(0, nowHour - 1)
-    add({ type: 'TRANSFER', from: 'ayush', to: 'spice', amount: 240, category: 'FOOD', note: 'Morning chai and poha', when: at(todayOffset, Math.min(h, 9), 5) })
+    add({ type: 'TRANSFER', from: 'demo', to: 'spice', amount: 240, category: 'FOOD', note: 'Morning chai and poha', when: at(todayOffset, Math.min(h, 9), 5) })
   }
 
   events.sort((a, b) => a.when - b.when)
@@ -238,18 +238,18 @@ export function buildSeed(now = new Date()) {
   // Open, declined and cancelled requests.
   const ago = (h) => new Date(now.getTime() - h * 3600000).toISOString()
   requests.push(
-    { id: reqId++, amount: 450, note: 'Dinner at Saravana Bhavan', status: 'PENDING', requesterId: U.neha.id, payerId: U.ayush.id, createdAt: ago(5), transactionReference: null },
-    { id: reqId++, amount: 1500, note: 'Cricket match tickets', status: 'PENDING', requesterId: U.priya.id, payerId: U.ayush.id, createdAt: ago(30), transactionReference: null },
-    { id: reqId++, amount: 800, note: 'Cab share from the airport', status: 'PENDING', requesterId: U.ayush.id, payerId: U.rahul.id, createdAt: ago(20), transactionReference: null },
-    { id: reqId++, amount: 300, note: 'Chai sutta bill', status: 'DECLINED', requesterId: U.rahul.id, payerId: U.ayush.id, createdAt: ago(24 * 9), transactionReference: null },
-    { id: reqId++, amount: 2000, note: 'Weekend trip advance', status: 'CANCELLED', requesterId: U.ayush.id, payerId: U.priya.id, createdAt: ago(24 * 14), transactionReference: null },
+    { id: reqId++, amount: 450, note: 'Dinner at Saravana Bhavan', status: 'PENDING', requesterId: U.neha.id, payerId: U.demo.id, createdAt: ago(5), transactionReference: null },
+    { id: reqId++, amount: 1500, note: 'Cricket match tickets', status: 'PENDING', requesterId: U.priya.id, payerId: U.demo.id, createdAt: ago(30), transactionReference: null },
+    { id: reqId++, amount: 800, note: 'Cab share from the airport', status: 'PENDING', requesterId: U.demo.id, payerId: U.rahul.id, createdAt: ago(20), transactionReference: null },
+    { id: reqId++, amount: 300, note: 'Chai sutta bill', status: 'DECLINED', requesterId: U.rahul.id, payerId: U.demo.id, createdAt: ago(24 * 9), transactionReference: null },
+    { id: reqId++, amount: 2000, note: 'Weekend trip advance', status: 'CANCELLED', requesterId: U.demo.id, payerId: U.priya.id, createdAt: ago(24 * 14), transactionReference: null },
   )
 
   const contacts = [
-    { id: 1, ownerId: U.ayush.id, userId: U.neha.id, nickname: 'Neha', createdAt: start.toISOString() },
-    { id: 2, ownerId: U.ayush.id, userId: U.rahul.id, nickname: 'Rahul (college)', createdAt: start.toISOString() },
-    { id: 3, ownerId: U.ayush.id, userId: U.priya.id, nickname: 'Priya', createdAt: start.toISOString() },
-    { id: 4, ownerId: U.ayush.id, userId: U.mehta.id, nickname: 'Landlord', createdAt: start.toISOString() },
+    { id: 1, ownerId: U.demo.id, userId: U.neha.id, nickname: 'Neha', createdAt: start.toISOString() },
+    { id: 2, ownerId: U.demo.id, userId: U.rahul.id, nickname: 'Rahul (college)', createdAt: start.toISOString() },
+    { id: 3, ownerId: U.demo.id, userId: U.priya.id, nickname: 'Priya', createdAt: start.toISOString() },
+    { id: 4, ownerId: U.demo.id, userId: U.mehta.id, nickname: 'Landlord', createdAt: start.toISOString() },
   ]
 
   for (const u of users) delete u.key

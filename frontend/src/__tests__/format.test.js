@@ -54,7 +54,7 @@ describe('helpers', () => {
   })
 
   it('makes initials, month lists, titles and password strength', () => {
-    expect(initials('Ayush Singh')).toBe('AS')
+    expect(initials('Demo User')).toBe('DU')
     expect(initials('neha')).toBe('NE')
     const months = lastMonths(12, new Date(2026, 0, 15))
     expect(months).toHaveLength(12)

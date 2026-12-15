@@ -53,7 +53,7 @@ npm run dev
 
 | Login | Password | PIN |
 |---|---|---|
-| ayush@paylite.dev | Demo@1234 | 1234 |
+| demo@paylite.dev | Demo@1234 | 1234 |
 | neha@paylite.dev (rahul, priya bhi) | Demo@1234 | 1234 |
 | admin@paylite.dev | Admin@1234 | |
 
