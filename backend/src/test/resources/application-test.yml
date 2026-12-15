@@ -1,0 +1,16 @@
+# Tests run on an in-memory H2 database in PostgreSQL mode, so nothing needs installing.
+# To run the same tests on a real PostgreSQL:
+#   mvnw test -Dspring.datasource.url=jdbc:postgresql://localhost:5432/paylite_test -Dspring.datasource.username=postgres -Dspring.datasource.password=postgres
+spring:
+  datasource:
+    url: jdbc:h2:mem:paylite_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password:
+paylite:
+  jwt:
+    secret: test-secret-for-unit-tests-only-0123456789abcdef
+  auth:
+    rate-limit-per-minute: 100000
+logging:
+  level:
+    root: WARN

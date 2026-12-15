@@ -1,0 +1,10 @@
+# Run without installing PostgreSQL: an in-memory database that is wiped when the app stops.
+#   mvnw spring-boot:run -Dspring-boot.run.profiles=h2,demo
+spring:
+  datasource:
+    url: jdbc:h2:mem:paylite;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: false

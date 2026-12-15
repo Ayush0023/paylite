@@ -1,0 +1,9 @@
+node_modules/
+target/
+dist/
+dist-demo/
+.env
+*.log
+.idea/
+.vscode/
+*.iml

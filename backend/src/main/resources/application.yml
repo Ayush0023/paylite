@@ -1,0 +1,57 @@
+server:
+  port: ${PORT:8080}
+  # Behind a proxy (Render, Docker, nginx): trust X-Forwarded-* so the app sees https and the real client address.
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+
+spring:
+  application:
+    name: paylite
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/paylite}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: always
+
+paylite:
+  zone: Asia/Kolkata
+  jwt:
+    # Any random string of 32+ characters. Change it for anything real.
+    secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}
+    ttl-minutes: ${JWT_TTL_MINUTES:120}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  auth:
+    rate-limit-per-minute: ${AUTH_RATE_LIMIT:20}
+  limits:
+    min-amount: 1
+    max-amount: 50000
+    daily-outgoing: 100000
+    balance-cap: 200000
+    pin-max-attempts: 3
+    pin-lock-minutes: 15
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="PayLite: a digital wallet demo with simulated money. Send, request, add money, statements and an admin console." />
+    <meta name="theme-color" content="#111418" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <title>PayLite · Digital wallet</title>
+    <meta name="claude:search" content="PayLite is a digital wallet app with simulated money: a balance card, send money with a PIN pad, add money and withdraw, money requests, transaction history with filters, monthly statements with CSV download, saved contacts and an admin console. Graphite and mint look in light and dark mode, like a UPI or Paytm style wallet." />
+    <script>
+      // Set the theme before anything paints, so there is no light/dark flash.
+      (function () {
+        var t = null
+        try { t = localStorage.getItem('paylite.theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.setAttribute('data-theme', t)
+        document.documentElement.style.colorScheme = t
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>PayLite needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

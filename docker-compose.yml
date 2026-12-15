@@ -1,0 +1,30 @@
+# Everything on your laptop: docker compose up --build   then open http://localhost:8080
+# The "demo" profile fills an empty database with sample people and 3 months of payments.
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/paylite
+      DATABASE_USER: paylite
+      DATABASE_PASSWORD: paylite
+      JWT_SECRET: change-me-to-any-long-random-string-32plus
+      SPRING_PROFILES_ACTIVE: demo
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: paylite
+      POSTGRES_USER: paylite
+      POSTGRES_PASSWORD: paylite
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paylite -d paylite"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
