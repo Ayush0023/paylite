@@ -1,5 +1,8 @@
 # PayLite
 
+**Live demo:** https://paylite-vube.onrender.com  
+Demo login: `ayush@paylite.dev` / `Demo@1234` (PIN `1234`)
+
 A digital wallet and payments app, like a small Paytm or PhonePe wallet. People sign up, add money, send money to each other with a PIN, request money, and download monthly statements. An admin can freeze wallets and reverse a wrong payment.
 
 Built with **Java 21, Spring Boot 3, Spring Security (JWT), Spring Data JPA, PostgreSQL, Flyway** and a **React 18** frontend. Money is simulated: there is no real payment gateway, so it costs nothing to run.
