@@ -22,7 +22,8 @@ RUN mvn -B -q package -DskipTests
 # 3) Small runtime image
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd -m -u 1000 app
+# The base image already has a user with UID 1000, so let the system pick the ID.
+RUN useradd -m app
 COPY --from=backend /be/target/paylite-1.0.0.jar app.jar
 USER app
 EXPOSE 8080
